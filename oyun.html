@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emre SEVER - SDS</title>
+    <style>
+        /* 1. ZEMİN VE MERKEZLEME AYARLARI */
+        body {
+            background-image: url('arkaplan.jpg'); 
+            background-repeat: repeat;
+            /* Yüksekliği tam ekran yapar */
+            height: 100vh;
+            width: 100vw;
+            margin: 0;
+            overflow: hidden; 
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 5vh; /* Düğmeler arası dikey boşluğu viewport yüksekliği ile belirler */
+        }
+
+        /* 2. ORTAK YUVARLAK STİLİ */
+        .yuvarlak {
+            /* Başlangıçta daha küçük, responsive boyutlar */
+            width: 40vw; /* Görünüm genişliğinin %40'ı */
+            height: 40vw; /* Yükseklik de genişlik kadar olsun (Daire için) */
+            max-width: 150px; /* Masaüstünde çok büyümesini engeller */
+            max-height: 150px;
+            border-radius: 50%; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: bold;
+            font-size: 4vw; /* Font boyutu da ekran genişliğine göre ayarlanır */
+            max-font-size: 14px; 
+            padding: 10px;
+            box-sizing: border-box;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.3s ease-out; 
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5); 
+            z-index: 10; 
+        }
+
+        /* 3. KAÇAN YUVARLAĞIN STİLİ (Lacivert) */
+        #kacanYuvarlak {
+            background-color: #191970; /* Lacivert */
+            color: white;
+            box-shadow: 0 0 15px rgba(25, 25, 112, 0.7); 
+            transform: translate(0, 0); 
+        }
+        
+        /* 4. ÖDEME YUVARLAĞININ STİLİ (Turuncu) */
+        #odemeYuvarlak {
+            background-color: #FF9800;
+            color: white;
+            box-shadow: 0 0 15px rgba(255, 152, 0, 0.7);
+            text-decoration: none; 
+        }
+
+        #odemeYuvarlak:hover {
+            background-color: #E68900; 
+        }
+
+        /* MEDIA QUERY: Masaüstü Ekranlar İçin Boyutları Sabitleyelim (İsteğe bağlı) */
+        @media (min-width: 600px) {
+            .yuvarlak {
+                width: 150px;
+                height: 150px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <audio id="oyunMuzigi" loop>
+        <source src="oyun_muzik.mp3" type="audio/mp3">
+    </audio>
+
+    <div id="kacanYuvarlak" class="yuvarlak">
+        Ücretsiz Ragle & Falçata
+    </div>
+    
+    <div 
+        id="odemeYuvarlak" 
+        class="yuvarlak"
+        title="Mavi'ye Tıklamayı başaramasanız da biz kandırmayı değil sizi seviyoruz ❤️ ragle siparişinize eklenmiştir."
+    >
+        Ödeme Yap
+    </div>
+    
+    <script>
+        const body = document.body;
+        const kacanYuvarlak = document.getElementById('kacanYuvarlak');
+        const odemeYuvarlak = document.getElementById('odemeYuvarlak');
+        const oyunMuzigi = document.getElementById('oyunMuzigi');
+        
+        const odemeLinki = "https://odeme.sds.com.tr/payment/?userType=8&tenantId=2742c86d-c0b1-4c37-8fca-7ef05ec85778";
+        
+        let muzikCalmayaCalisildi = false; 
+        
+        // Müzik başlatma fonksiyonu
+        function muzigiBaslat() {
+            if (muzikCalmayaCalisildi) return;
+            
+            oyunMuzigi.play().then(() => {
+                console.log("Müzik başlatıldı.");
+            }).catch(error => {
+                console.warn("Müzik çalma hatası:", error);
+            });
+            
+            muzikCalmayaCalisildi = true;
+        }
+
+        // Ödeme butonuna tıklama olayı
+        odemeYuvarlak.addEventListener('click', () => {
+            muzigiBaslat();
+            window.open(odemeLinki, '_blank');
+        });
+
+
+        // Kaçan Yuvarlak mekaniği
+        function rastgeleKonumAyarla() {
+            // Kaçma mesafesini de responsive yapalım (viewport yüzdesine göre)
+            // X için -45vw ile +45vw arası, Y için -35vh ile +35vh arası kayma
+            
+            const kaymaX_vw = Math.random() * 90 - 45; 
+            const kaymaY_vh = Math.random() * 70 - 35; 
+            
+            // Transform değerlerini viewport birimleri ile uyguluyoruz
+            kacanYuvarlak.style.transform = `translate(${kaymaX_vw}vw, ${kaymaY_vh}vh)`;
+        }
+        
+        // =========================================================
+        // DOKUNMATİK EKRAN DESTEĞİ VE MOUSE OLAYLARI
+        // =========================================================
+        
+        // 1. Mouse üzerine gelme (masaüstü için)
+        kacanYuvarlak.addEventListener('mouseover', rastgeleKonumAyarla);
+
+        // 2. Tıklama (hem mouse hem de dokunmatik click için)
+        kacanYuvarlak.addEventListener('click', rastgeleKonumAyarla);
+
+        // 3. Dokunmaya başlama (mobil için) - Mouseover yerine geçer
+        kacanYuvarlak.addEventListener('touchstart', (e) => {
+            e.preventDefault(); // Varsayılan dokunma davranışını engelle (sayfa kaydırma gibi)
+            rastgeleKonumAyarla();
+        });
+        // =========================================================
+
+    </script>
+</body>
+</html>
